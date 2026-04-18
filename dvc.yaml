@@ -1,0 +1,35 @@
+# dvc.yaml
+
+stages:
+  preprocess:
+    cmd: python src/preprocess.py
+    deps:
+      - src/preprocess.py
+      - data/raw/Battery_dataset.csv
+    params:
+      - data
+    outs:
+      - data/processed/
+
+  train:
+    cmd: python src/train.py
+    deps:
+      - src/train.py
+      - data/processed/
+    params:
+      - smote
+      - model
+    outs:
+      - models/best_model.pkl
+      - models/feature_cols.pkl
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - models/best_model.pkl
+      - data/processed/X_test.pkl
+      - data/processed/y_test.pkl
+    metrics:
+      - metrics/scores.json:
+          cache: false

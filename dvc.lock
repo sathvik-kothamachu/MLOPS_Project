@@ -1,0 +1,77 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: python src/preprocess.py
+    deps:
+    - path: data/raw/Battery_dataset.csv
+      hash: md5
+      md5: a40d6cf5abbe90dc80c7a95fe52d3ea1
+      size: 107211
+    - path: src/preprocess.py
+      hash: md5
+      md5: f2049793abcb2c481a82fb5fdcb9126f
+      size: 1339
+    params:
+      params.yaml:
+        data:
+          path: data/raw/Battery_dataset.csv
+          test_size: 0.2
+          random_state: 42
+    outs:
+    - path: data/processed/
+      hash: md5
+      md5: b0d262161efd3e2f6296c0f48d93919f.dir
+      size: 73590
+      nfiles: 5
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed/
+      hash: md5
+      md5: b0d262161efd3e2f6296c0f48d93919f.dir
+      size: 73590
+      nfiles: 5
+    - path: src/train.py
+      hash: md5
+      md5: 967bbc0bf78591e0fd3ce3503f8650da
+      size: 3431
+    params:
+      params.yaml:
+        model:
+          n_iter: 20
+          cv: 3
+        smote:
+          random_state: 42
+    outs:
+    - path: models/best_model.pkl
+      hash: md5
+      md5: 35a92c1fed5baaa020be93d17f5d14ab
+      size: 2383073
+    - path: models/feature_cols.pkl
+      hash: md5
+      md5: 08e04d49714cf8d6065fa9f06c66ceec
+      size: 75
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/processed/X_test.pkl
+      hash: md5
+      md5: f72b649899f7c148c3510307d36a253d
+      size: 11648
+    - path: data/processed/y_test.pkl
+      hash: md5
+      md5: a7e5bac26d37f1c9a839ff06d4c85f81
+      size: 3890
+    - path: models/best_model.pkl
+      hash: md5
+      md5: 35a92c1fed5baaa020be93d17f5d14ab
+      size: 2383073
+    - path: src/evaluate.py
+      hash: md5
+      md5: 6a5eeb4d08c8774d4c88457eb305afe5
+      size: 881
+    outs:
+    - path: metrics/scores.json
+      hash: md5
+      md5: f1a838571cf7941d89f9eece3fa7bb8a
+      size: 26
